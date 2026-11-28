@@ -34,7 +34,7 @@
     "highlight.js": "^11.10.0"
   },
   "devDependencies": {
-    "@playwright/test": "^1.48.0",
+    "@playwright/test": "^1.65.1",
     "esbuild": "^0.28.0",
     "eslint": "^8.57.1",
     "eslint-config-etherpad": "^4.0.5",
