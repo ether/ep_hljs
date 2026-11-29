@@ -1,3 +1,5 @@
+![Publish Status](https://github.com/ether/ep_hljs/workflows/Node.js%20Package/badge.svg) ![Backend Tests Status](https://github.com/ether/ep_hljs/workflows/Backend%20tests/badge.svg)
+
 # Syntax Highlighting in Etherpad
 
 Whole-pad syntax highlighting for [Etherpad](https://etherpad.org/), powered by [highlight.js](https://highlightjs.org/).
