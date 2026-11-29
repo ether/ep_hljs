@@ -3,7 +3,6 @@
 const {template} = require('ep_plugin_helpers');
 
 const store = require('./lib/padLanguageStore');
-const eejs = require('ep_etherpad-lite/node/eejs/');
 const renderer = require('./lib/exportRenderer');
 const {padToggle} = require('ep_plugin_helpers/pad-toggle-server');
 const {padSelect} = require('ep_plugin_helpers/pad-select-server');
