@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('assert').strict;
+const {JSDOM} = require('jsdom');
 const common = require('ep_etherpad-lite/tests/backend/common');
 const padManager = require('ep_etherpad-lite/node/db/PadManager');
 const store = require('../../../../lib/padLanguageStore');
@@ -31,6 +32,45 @@ describe(__filename, function () {
     await padManager.getPad(padId, '\n');
     const html = await renderer.renderLine(padId, '');
     assert.equal(html, '');
+  });
+
+  it('preserves escaped source text and indentation in highlighted HTML', async function () {
+    const padId = `export-entities-${common.randomString()}`;
+    await padManager.getPad(padId, '\n');
+    await store.set(padId, {language: 'javascript', autoDetect: false});
+    const html = await renderer.renderLine(padId,
+        '&nbsp; const x = <strong>&quot;&lt;tag&gt; &amp; &#128512; &amp;lt;&quot;</strong>;' +
+        ' if (a &lt; b &amp;&amp; c &gt; d) &#x2F;&#x2F; &#x27;comment&#x27;');
+    const document = new JSDOM(html).window.document;
+    assert.equal(document.body.textContent,
+        '\u00a0 const x = "<tag> & 😀 &lt;"; if (a < b && c > d) // \'comment\'');
+    assert.equal(document.querySelector('tag'), null);
+    assert.equal(document.querySelector('.hljs-string').textContent, '"<tag> & 😀 &lt;"');
+    assert.equal(document.querySelector('.hljs-comment').textContent, "// 'comment'");
+  });
+
+  it('preserves escaped source in the failsoft plain-text export', async function () {
+    const padId = `export-entities-off-${common.randomString()}`;
+    await padManager.getPad(padId, '\n');
+    await store.set(padId, {language: 'off', autoDetect: false});
+    const html = await renderer.renderLine(padId, '&lt;tag&gt; &amp;lt; &amp; &#233;');
+    const document = new JSDOM(html).window.document;
+    assert.equal(document.body.textContent, '<tag> &lt; & é');
+    assert.equal(document.querySelector('tag'), null);
+  });
+
+  it('preserves code text when exporting an actual pad via HTTP', async function () {
+    const padId = `export-http-entities-${common.randomString()}`;
+    const text = '  const x = "<tag> & 😀 &lt;"; if (a < b && c > d) // comment';
+    const pad = await padManager.getPad(padId, '\n');
+    await pad.setText(`${text}\n`);
+    await store.set(padId, {language: 'javascript', autoDetect: false});
+    const res = await common.agent.get(`/p/${padId}/export/html`).expect(200);
+    const document = new JSDOM(res.text).window.document;
+    assert.equal(document.body.textContent.replace(/\u00a0/g, ' ').replace(/^\n+|\n+$/g, ''), text);
+    assert.equal(document.querySelector('tag'), null);
+    assert.equal(document.querySelector('.hljs-string').textContent, '"<tag> & 😀 &lt;"');
+    assert.equal(document.querySelector('.hljs-comment').textContent, '// comment');
   });
 
   it('emits theme css through stylesForExport hook', async function () {
