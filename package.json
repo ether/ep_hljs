@@ -30,14 +30,14 @@
     "url": "https://etherpad.org/"
   },
   "dependencies": {
-    "ep_plugin_helpers": "^0.6.15",
+    "ep_plugin_helpers": "^0.6.16",
     "highlight.js": "^11.13.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
     "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
-    "eslint-config-etherpad": "^5.0.4",
+    "eslint-config-etherpad": "^5.0.5",
     "jsdom": "^31.3.0",
     "mocha": "^12.0.3",
     "socket.io-client": "^4.8.4",
